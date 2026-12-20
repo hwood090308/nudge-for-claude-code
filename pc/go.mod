@@ -1,3 +1,3 @@
-module claude-focus
+module nudge
 
 go 1.22

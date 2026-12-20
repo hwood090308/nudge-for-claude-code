@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "ClaudeFocus"
+rootProject.name = "Nudge"
 include(":app")

@@ -1,16 +1,16 @@
-// claude-focus: Claude Code 훅으로 작업 시간과 "끝난 뒤 돌아오기까지 걸린 시간"을 기록하고,
+// Nudge for Claude Code: Claude Code 훅으로 작업 시간과 "끝난 뒤 돌아오기까지 걸린 시간"을 기록하고,
 // 작업이 끝나면 ntfy 중계 서버를 거쳐 안드로이드 앱에 알린다.
 //
 // 사용법
-//   claude-focus              설치(자기 복사, 훅 등록, 연결 코드 발급, 폰 연결 대기)
-//   claude-focus code         연결 코드 다시 보기
-//   claude-focus pair         폰 연결을 다시 기다리기
-//   claude-focus test         폰으로 테스트 알림 보내기
-//   claude-focus stats [일수] 최근 통계 (기본 7일)
-//   claude-focus min <초>     이보다 짧은 작업은 폰에 보내지 않음 (기본 10초)
-//   claude-focus status       설치 상태 보기
-//   claude-focus uninstall    훅 제거 (기록은 남김)
-//   claude-focus hook <이벤트> Claude Code가 부르는 내부 명령
+//   nudge              설치(자기 복사, 훅 등록, 연결 코드 발급, 폰 연결 대기)
+//   nudge code         연결 코드 다시 보기
+//   nudge pair         폰 연결을 다시 기다리기
+//   nudge test         폰으로 테스트 알림 보내기
+//   nudge stats [일수] 최근 통계 (기본 7일)
+//   nudge min <초>     이보다 짧은 작업은 폰에 보내지 않음 (기본 10초)
+//   nudge status       설치 상태 보기
+//   nudge uninstall    훅 제거 (기록은 남김)
+//   nudge hook <이벤트> Claude Code가 부르는 내부 명령
 package main
 
 import (
@@ -34,13 +34,13 @@ import (
 
 const (
 	defaultRelay   = "https://ntfy.sh"
-	topicPrefix    = "cfocus-"
+	topicPrefix    = "cfocus-" // 폰 앱과 맞춰야 해서 예전 이름(claude-focus) 그대로 둔다
 	codeAlphabet   = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
-	hookMarker     = "claude-focus"
-	backupSuffix   = ".bak-claude-focus"
+	backupSuffix   = ".bak-nudge"
+	legacyName     = "claude-focus" // 이름을 바꾸기 전 버전. 설치할 때 옮겨 온다
 	pairWait       = 10 * time.Minute
 	maxReturnGap   = 3 * time.Hour // 이보다 오래 비우면 "자리를 떠난 것"으로 보고 복귀 시간에서 뺀다
-	defaultMinSecs = 10 // 폰 앱이 자기 기준(기본 30초)으로 한 번 더 거른다
+	defaultMinSecs = 10            // 폰 앱이 자기 기준(기본 30초)으로 한 번 더 거른다
 )
 
 // ---------- 경로와 설정 ----------
@@ -60,14 +60,14 @@ func homeDir() string {
 	return h
 }
 
-func dataDir() string      { return filepath.Join(homeDir(), ".claude-focus") }
+func dataDir() string      { return filepath.Join(homeDir(), ".nudge") }
 func configPath() string   { return filepath.Join(dataDir(), "config.json") }
 func eventsPath() string   { return filepath.Join(dataDir(), "events.jsonl") }
 func statePath() string    { return filepath.Join(dataDir(), "state.json") }
 func settingsPath() string { return filepath.Join(homeDir(), ".claude", "settings.json") }
 
 func binPath() string {
-	name := "claude-focus"
+	name := "nudge"
 	if runtime.GOOS == "windows" {
 		name += ".exe"
 	}
@@ -75,10 +75,50 @@ func binPath() string {
 }
 
 func relay() string {
-	if r := strings.TrimSpace(os.Getenv("CF_RELAY")); r != "" {
-		return strings.TrimRight(r, "/")
+	for _, k := range []string{"NUDGE_RELAY", "CF_RELAY"} {
+		if r := strings.TrimSpace(os.Getenv(k)); r != "" {
+			return strings.TrimRight(r, "/")
+		}
 	}
 	return defaultRelay
+}
+
+func legacyDir() string { return filepath.Join(homeDir(), "."+legacyName) }
+
+// 예전 이름(~/.claude-focus)으로 설치돼 있으면 설정·기록을 ~/.nudge 로 옮긴다.
+// 연결 코드가 그대로라서 폰을 다시 연결할 필요가 없다. 예전 훅은 patchSettings가 지운다.
+func migrateLegacy() (bool, error) {
+	old := legacyDir()
+	if _, err := os.Stat(old); err != nil {
+		return false, nil
+	}
+	if _, err := os.Stat(configPath()); err == nil {
+		return false, nil // 이미 새 설치가 있으면 건드리지 않는다
+	}
+	if err := os.MkdirAll(dataDir(), 0o755); err != nil {
+		return false, err
+	}
+	for _, name := range []string{"config.json", "events.jsonl", "state.json"} {
+		b, err := os.ReadFile(filepath.Join(old, name))
+		if errors.Is(err, os.ErrNotExist) {
+			continue
+		} else if err != nil {
+			return false, err
+		}
+		if err := os.WriteFile(filepath.Join(dataDir(), name), b, 0o644); err != nil {
+			return false, err
+		}
+	}
+	// 예전 폴더는 지우지 않고 이름만 바꿔 둔다 (만일을 위한 백업).
+	os.Rename(old, old+"-old")
+	return true, nil
+}
+
+// 우리 훅인지: 새 이름의 실행 파일 경로나 예전 이름이 들어 있으면 우리 것.
+func isOurHook(v any) bool {
+	b, _ := json.Marshal(v)
+	s := strings.ReplaceAll(string(b), `\\`, "/")
+	return strings.Contains(s, "/.nudge/bin/nudge") || strings.Contains(s, legacyName)
 }
 
 func loadConfig() (*Config, error) {
@@ -159,7 +199,7 @@ func publish(code string, m Msg) error {
 	if err != nil {
 		return err
 	}
-	req.Header.Set("User-Agent", "claude-focus")
+	req.Header.Set("User-Agent", "nudge")
 	resp, err := httpClient.Do(req)
 	if err != nil {
 		return err
@@ -185,7 +225,7 @@ func poll(code, since string) ([]relayLine, error) {
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "claude-focus")
+	req.Header.Set("User-Agent", "nudge")
 	resp, err := httpClient.Do(req)
 	if err != nil {
 		return nil, err
@@ -209,10 +249,18 @@ func poll(code, since string) ([]relayLine, error) {
 // ---------- 설치 ----------
 
 func install() {
-	fmt.Println("claude-focus 설치를 시작해요.")
+	fmt.Println("Nudge for Claude Code 설치를 시작해요.")
 	fmt.Println()
 
-	// 1. 자기 자신을 ~/.claude-focus/bin 으로 복사
+	moved, err := migrateLegacy()
+	if err != nil {
+		fatal("예전 설치(~/.%s)를 옮기지 못했어요: %v", legacyName, err)
+	}
+	if moved {
+		fmt.Printf("  예전 설치(~/.%s)의 설정과 기록을 옮겼어요. 폰은 다시 연결하지 않아도 돼요.\n", legacyName)
+	}
+
+	// 1. 자기 자신을 ~/.nudge/bin 으로 복사
 	if err := copySelf(); err != nil {
 		fatal("실행 파일을 복사하지 못했어요: %v", err)
 	}
@@ -239,7 +287,7 @@ func install() {
 
 	if cfg.Paired {
 		fmt.Printf("이미 폰(%s)과 연결돼 있어요. 연결 코드: %s\n", orDash(cfg.Device), cfg.Code)
-		fmt.Println("다시 연결하려면 `claude-focus pair`, 알림 확인은 `claude-focus test`.")
+		fmt.Println("다시 연결하려면 `nudge pair`, 알림 확인은 `nudge test`.")
 		return
 	}
 	waitPair(cfg)
@@ -286,7 +334,7 @@ func hookCommand(event string) string {
 	return fmt.Sprintf("\"%s\" hook %s", p, event)
 }
 
-// add=true면 훅을 (다시) 넣고, false면 claude-focus 훅만 뺀다. 다른 설정은 건드리지 않는다.
+// add=true면 훅을 (다시) 넣고, false면 nudge 훅만 뺀다. 다른 설정은 건드리지 않는다.
 func patchSettings(add bool) error {
 	path := settingsPath()
 	settings := map[string]any{}
@@ -297,7 +345,8 @@ func patchSettings(add bool) error {
 				return fmt.Errorf("%s 를 읽지 못했어요(JSON 오류): %v", path, err)
 			}
 		}
-		if _, err := os.Stat(path + backupSuffix); errors.Is(err, os.ErrNotExist) {
+		_, errOld := os.Stat(path + ".bak-" + legacyName)
+		if _, err := os.Stat(path + backupSuffix); errors.Is(err, os.ErrNotExist) && errOld != nil {
 			if err := os.WriteFile(path+backupSuffix, raw, 0o644); err != nil {
 				return err
 			}
@@ -315,7 +364,7 @@ func patchSettings(add bool) error {
 		list, _ := hooks[ev].([]any)
 		var kept []any
 		for _, item := range list {
-			if !mentionsMarker(item) {
+			if !isOurHook(item) {
 				kept = append(kept, item)
 			}
 		}
@@ -348,11 +397,6 @@ func patchSettings(add bool) error {
 		return err
 	}
 	return writeAtomic(path, buf.Bytes())
-}
-
-func mentionsMarker(v any) bool {
-	b, _ := json.Marshal(v)
-	return bytes.Contains(b, []byte(hookMarker))
 }
 
 func waitPair(cfg *Config) {
@@ -398,8 +442,8 @@ func waitPair(cfg *Config) {
 		time.Sleep(3 * time.Second)
 	}
 	fmt.Println()
-	fmt.Println("시간 안에 폰 연결이 확인되지 않았어요. 나중에 `claude-focus pair`로 다시 기다릴 수 있어요.")
-	fmt.Println("(폰에서 코드를 이미 넣었다면 `claude-focus test`로 알림이 오는지 확인해 보세요.)")
+	fmt.Println("시간 안에 폰 연결이 확인되지 않았어요. 나중에 `nudge pair`로 다시 기다릴 수 있어요.")
+	fmt.Println("(폰에서 코드를 이미 넣었다면 `nudge test`로 알림이 오는지 확인해 보세요.)")
 }
 
 // ---------- 훅 ----------
@@ -421,7 +465,7 @@ type event struct {
 }
 
 type sessionState struct {
-	Start    int64 `json:"start"`    // 작업 시작(밀리초), 0이면 작업 중 아님
+	Start    int64 `json:"start"`     // 작업 시작(밀리초), 0이면 작업 중 아님
 	LastSeen int64 `json:"last_seen"` // 마지막 이벤트(밀리초)
 }
 
@@ -700,11 +744,13 @@ func status() {
 	if cfg.Paired {
 		fmt.Println("폰 연결    :", orDash(cfg.Device))
 	} else {
-		fmt.Println("폰 연결    : 아직 안 됨 (`claude-focus pair`)")
+		fmt.Println("폰 연결    : 아직 안 됨 (`nudge pair`)")
 	}
 	fmt.Printf("알림 기준  : %d초 이상 걸린 작업\n", cfg.MinSeconds)
 	raw, _ := os.ReadFile(settingsPath())
-	if bytes.Contains(raw, []byte(hookMarker)) {
+	var sv any
+	json.Unmarshal(raw, &sv)
+	if isOurHook(sv) {
 		fmt.Println("훅         : 등록됨")
 	} else {
 		fmt.Println("훅         : 없음 (실행 파일을 인자 없이 다시 실행하면 등록돼요)")
@@ -714,15 +760,15 @@ func status() {
 }
 
 func usage() {
-	fmt.Println(`claude-focus 사용법
-  claude-focus              설치하고 폰 연결 기다리기
-  claude-focus code         연결 코드 보기
-  claude-focus pair         폰 연결 다시 기다리기
-  claude-focus test         폰으로 테스트 알림 보내기
-  claude-focus stats [일수] 최근 통계 (기본 7일)
-  claude-focus min <초>     이보다 짧은 작업은 폰에 보내지 않기 (기본 10)
-  claude-focus status       설치 상태 보기
-  claude-focus uninstall    훅 제거 (기록은 ~/.claude-focus 에 남아요)`)
+	fmt.Println(`Nudge for Claude Code 사용법
+  nudge              설치하고 폰 연결 기다리기
+  nudge code         연결 코드 보기
+  nudge pair         폰 연결 다시 기다리기
+  nudge test         폰으로 테스트 알림 보내기
+  nudge stats [일수] 최근 통계 (기본 7일)
+  nudge min <초>     이보다 짧은 작업은 폰에 보내지 않기 (기본 10)
+  nudge status       설치 상태 보기
+  nudge uninstall    훅 제거 (기록은 ~/.nudge 에 남아요)`)
 }
 
 func fatal(format string, a ...any) {
@@ -764,7 +810,7 @@ func main() {
 		waitPair(cfg)
 	case "test":
 		cfg := mustConfig()
-		if err := publish(cfg.Code, Msg{Type: "test", Title: "테스트 알림", Body: "claude-focus가 잘 연결돼 있어요."}); err != nil {
+		if err := publish(cfg.Code, Msg{Type: "test", Title: "테스트 알림", Body: "Nudge가 잘 연결돼 있어요."}); err != nil {
 			fatal("보내지 못했어요: %v", err)
 		}
 		fmt.Println("테스트 알림을 보냈어요. 폰에 화면이 떴는지 확인해 보세요.")
@@ -784,7 +830,7 @@ func main() {
 		}
 		n, err := strconv.Atoi(args[1])
 		if err != nil || n < 0 {
-			fatal("초 단위 숫자를 넣어 주세요. 예: claude-focus min 60")
+			fatal("초 단위 숫자를 넣어 주세요. 예: nudge min 60")
 		}
 		cfg.MinSeconds = n
 		saveConfig(cfg)

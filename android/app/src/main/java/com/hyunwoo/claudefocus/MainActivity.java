@@ -87,9 +87,15 @@ public class MainActivity extends Activity {
         boolean connected = Prefs.code(this) != null;
 
         // 큰 제목 (screenTitle: t10 bold)
-        TextView title = text(this, "Claude Focus", T10, BOLD, FG_NEUTRAL);
-        title.setPadding(dp(this, GUTTER), dp(this, 20), dp(this, GUTTER), 0);
-        col.addView(title);
+        LinearLayout titleRow = new LinearLayout(this);
+        titleRow.setGravity(Gravity.CENTER_VERTICAL);
+        titleRow.setPadding(dp(this, GUTTER), dp(this, 20), dp(this, GUTTER), 0);
+        titleRow.addView(text(this, "Nudge", T10, BOLD, FG_NEUTRAL));
+        TextView forCc = badge(this, "for Claude Code", Tone.BRAND);
+        LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(-2, -2);
+        fp.leftMargin = dp(this, 8);
+        titleRow.addView(forCc, fp);
+        col.addView(titleRow);
         TextView sub = text(this, "PC에서 Claude 작업이 끝나면 화면을 덮고 영상을 멈춰요", T4, REGULAR, FG_NEUTRAL_SUBTLE);
         sub.setPadding(dp(this, GUTTER), dp(this, 6), dp(this, GUTTER), dp(this, 20));
         col.addView(sub);
@@ -119,7 +125,7 @@ public class MainActivity extends Activity {
         if (connected) {
             col.addView(sectionGap(this));
             col.addView(sectionTitle(this, "연결"));
-            col.addView(listItem(this, "PC에 연결 신호 다시 보내기", "PC에서 claude-focus pair를 실행한 뒤 눌러요", chevron(this), v -> resendPair()));
+            col.addView(listItem(this, "PC에 연결 신호 다시 보내기", "PC에서 nudge pair를 실행한 뒤 눌러요", chevron(this), v -> resendPair()));
             LinearLayout dis = listItem(this, "연결 끊기", null, null, v -> disconnect());
             ((TextView) ((LinearLayout) dis.getChildAt(0)).getChildAt(0)).setTextColor(FG_CRITICAL);
             col.addView(dis);
@@ -141,7 +147,7 @@ public class MainActivity extends Activity {
         TextView h = text(this, "PC에 나온 연결 코드를 넣어 주세요", T6, BOLD, FG_NEUTRAL);
         h.setPadding(0, dp(this, 10), 0, 0);
         card.addView(h);
-        statusDetail = text(this, "PC에서 claude-focus를 실행하면 코드가 보여요. 다시 보려면 claude-focus code", T3, REGULAR, FG_NEUTRAL_SUBTLE);
+        statusDetail = text(this, "PC에서 Nudge를 설치하면 코드가 보여요. 다시 보려면 nudge code", T3, REGULAR, FG_NEUTRAL_SUBTLE);
         statusDetail.setPadding(0, dp(this, 6), 0, dp(this, 16));
         card.addView(statusDetail);
 

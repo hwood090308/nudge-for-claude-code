@@ -108,7 +108,7 @@ public class ListenService extends Service {
                 conn = c;
                 c.setConnectTimeout(15000);
                 c.setReadTimeout(120000); // 서버가 약 45초마다 keepalive를 보낸다
-                c.setRequestProperty("User-Agent", "claude-focus-android");
+                c.setRequestProperty("User-Agent", "nudge-android");
                 if (c.getResponseCode() / 100 != 2) throw new Exception("HTTP " + c.getResponseCode());
                 BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream(), StandardCharsets.UTF_8));
                 String line;
@@ -193,7 +193,7 @@ public class ListenService extends Service {
         c.setReadTimeout(15000);
         c.setDoOutput(true);
         c.setRequestMethod("POST");
-        c.setRequestProperty("User-Agent", "claude-focus-android");
+        c.setRequestProperty("User-Agent", "nudge-android");
         try (OutputStream os = c.getOutputStream()) {
             os.write(o.toString().getBytes(StandardCharsets.UTF_8));
         }
@@ -223,7 +223,7 @@ public class ListenService extends Service {
     private Notification statusNotification(String text) {
         return new Notification.Builder(this, CH_STATUS)
                 .setSmallIcon(R.drawable.ic_stat)
-                .setContentTitle("Claude Focus")
+                .setContentTitle("Nudge")
                 .setContentText(text)
                 .setOngoing(true)
                 .setContentIntent(openApp())
