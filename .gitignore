@@ -1,0 +1,25 @@
+# 빌드 결과물 (APK와 실행 파일은 GitHub Releases에 올린다)
+dist/
+android/.gradle/
+android/build/
+android/app/build/
+android/.idea/
+android/.kotlin/
+*.apk
+*.aab
+*.exe
+
+# 서명 키와 비밀번호: 절대 올리지 않는다
+*.keystore
+*.jks
+keystore.properties
+
+# 내 PC 경로가 들어 있는 파일
+android/local.properties
+
+# 설치 기록 (연결 코드가 들어 있다)
+install.log
+*.log
+
+.DS_Store
+Thumbs.db
