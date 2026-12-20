@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Nudge social preview</title>
+<style>
+  html, body { margin: 0; width: 1280px; height: 640px; overflow: hidden; }
+  body {
+    font-family: "Pretendard", "Malgun Gothic", "Segoe UI", sans-serif;
+    background: #FAF6F1;
+    color: #1A1C20;
+    display: flex; align-items: center;
+    position: relative;
+  }
+  .glow {
+    position: absolute; right: -160px; top: -160px; width: 640px; height: 640px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(229,135,106,0.28) 0%, rgba(229,135,106,0) 70%);
+  }
+  .wrap { display: flex; align-items: center; gap: 64px; padding: 0 96px; position: relative; }
+  .icon { width: 256px; height: 256px; flex: none; filter: drop-shadow(0 18px 36px rgba(210,105,74,0.35)); }
+  h1 { font-size: 112px; line-height: 1; margin: 0; letter-spacing: -3px; font-weight: 800; }
+  .for {
+    display: inline-block; margin-top: 18px; padding: 8px 18px; border-radius: 999px;
+    background: #1A1C20; color: #fff; font-size: 28px; font-weight: 700; letter-spacing: -0.3px;
+  }
+  .tag { font-size: 40px; font-weight: 700; margin: 34px 0 0; letter-spacing: -1px; }
+  .sub { font-size: 27px; color: #555D6D; margin: 14px 0 0; }
+  .chips { display: flex; gap: 12px; margin-top: 34px; }
+  .chip {
+    padding: 10px 18px; border-radius: 12px; background: #fff; font-size: 24px; font-weight: 600; color: #2A3038;
+    box-shadow: 0 0 0 1.5px rgba(0,15,51,0.08);
+  }
+  .chip b { color: #D2694A; }
+</style>
+</head>
+<body>
+  <div class="glow"></div>
+  <div class="wrap">
+    <img class="icon" src="../icon.svg" alt="">
+    <div>
+      <h1>Nudge</h1>
+      <span class="for">for Claude Code</span>
+      <p class="tag">Claude 작업이 끝나면, 폰이 먼저 알려 줘요</p>
+      <p class="sub">보던 영상은 멈추고, 화면을 덮어 PC로 돌아가게 해요</p>
+      <div class="chips">
+        <span class="chip"><b>✓</b> 화면 덮기</span>
+        <span class="chip"><b>❚❚</b> 영상 멈춤</span>
+        <span class="chip"><b>⏱</b> 복귀 시간 통계</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

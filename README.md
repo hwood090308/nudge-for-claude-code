@@ -1,19 +1,39 @@
+<div align="center">
+
+<img src="docs/assets/icon.png" width="112" alt="Nudge 아이콘">
+
 # Nudge for Claude Code
 
-**Claude Code가 일하는 동안 폰을 보다가, 작업이 끝나면 폰이 알아서 화면을 덮고 영상을 멈춰 줘요.**
+**Claude 작업이 끝나면, 폰이 먼저 알려 줘요.**<br>
+보던 영상은 멈추고, 화면을 덮어 PC로 돌아가게 해요.
+
+[![Release](https://img.shields.io/github/v/release/hwood090308/nudge-for-claude-code?color=D2694A&label=%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C)](../../releases/latest)
+[![Claude Code](https://img.shields.io/badge/Claude%20Code-hooks-D97757?logo=claude&logoColor=white)](https://docs.claude.com/en/docs/claude-code/hooks)
+[![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](#2-안드로이드-폰)
+[![PC](https://img.shields.io/badge/PC-Windows%20%7C%20macOS%20%7C%20Linux-2A3038)](#1-pc-windows--mac--linux)
+[![License: MIT](https://img.shields.io/badge/license-MIT-555D6D)](LICENSE)
+
+[**다운로드**](../../releases/latest) · [설치](#설치) · [동작 방식](#어떻게-동작하나요) · [English](#english)
+
+<img src="docs/assets/how-it-works.png" width="100%" alt="Claude Code 작업이 끝나면 폰 화면을 덮고 영상을 멈춘 뒤, 복귀 시간을 기록하는 흐름">
+
+</div>
 
 Claude Code에 일을 맡기고 기다리는 동안 유튜브나 릴스를 보다 보면, 작업이 끝난 줄도 모르고 10분, 20분이 지나가요.
 Nudge는 작업이 끝나는 순간 폰 화면을 덮고 영상을 멈춰서 PC로 돌아가게 도와줘요. 내가 얼마나 늦게 돌아오는지도 기록해 줘요.
 
+> [!NOTE]
 > Anthropic이 만든 공식 앱이 아니에요. Claude Code의 [훅(hooks)](https://docs.claude.com/en/docs/claude-code/hooks) 기능을 쓰는 개인 프로젝트예요.
 
 ## 이런 걸 해요
 
-- **작업이 끝나면 폰 화면 덮기**: 유튜브, 릴스, 틱톡 등 어떤 앱 위에서든 화면 전체를 덮어요.
-- **영상 멈추기**: 일시정지 신호를 보내요. 그 신호를 무시하는 앱이면 덮여 있는 동안만 소리를 꺼요.
-- **알림 기준 정하기**: 폰에서 10초부터 10분까지 골라요. 기준보다 빨리 끝난 작업은 알리지 않아요.
-- **기다릴 때도 알림**: 작업 도중 Claude가 권한 확인을 기다리면 그때도 알려 줘요.
-- **기록과 통계**: Claude가 일한 시간과, 끝난 뒤 내가 돌아오기까지 걸린 시간을 PC에 기록해요.
+| | 기능 | 설명 |
+|:-:|---|---|
+| 🛡️ | **화면 덮기** | 작업이 끝나면 유튜브·릴스·틱톡 등 어떤 앱 위에서든 화면 전체를 덮어요 |
+| ⏸️ | **영상 멈추기** | 일시정지 신호를 보내요. 신호를 무시하는 앱은 덮여 있는 동안 소리를 꺼요 |
+| 🎚️ | **알림 기준** | 폰에서 10초~10분 중에 골라요. 그보다 빨리 끝난 작업은 알리지 않아요 |
+| 🙋 | **기다릴 때도 알림** | 작업 도중 Claude가 권한 확인을 기다리면 그때도 알려 줘요 |
+| 📊 | **복귀 시간 통계** | Claude가 일한 시간과, 끝난 뒤 내가 돌아오기까지 걸린 시간을 기록해요 |
 
 `nudge stats`를 실행하면 이렇게 보여요 (예시 숫자).
 

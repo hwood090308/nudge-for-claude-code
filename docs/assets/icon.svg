@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E5876A"/>
+      <stop offset="1" stop-color="#D2694A"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <!-- 톡 건드리는 느낌의 물결 -->
+  <circle cx="256" cy="256" r="168" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="14"/>
+  <!-- 체크 원 (앱 런처 아이콘과 같은 모양) -->
+  <circle cx="256" cy="256" r="122" fill="#FFFFFF"/>
+  <path d="M196 258 l40 40 l82 -86" fill="none" stroke="#D2694A" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

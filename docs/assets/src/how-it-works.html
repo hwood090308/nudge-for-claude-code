@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Nudge how it works</title>
+<style>
+  html, body { margin: 0; width: 1600px; height: 760px; overflow: hidden; }
+  body {
+    font-family: "Pretendard", "Malgun Gothic", "Segoe UI", sans-serif; color: #1A1C20;
+    background: #FFFFFF; display: flex; align-items: flex-start; justify-content: center; gap: 18px; padding-top: 70px; box-sizing: border-box;
+  }
+  .step { display: flex; flex-direction: column; align-items: center; gap: 26px; width: 420px; }
+  .visual { height: 520px; display: flex; align-items: center; justify-content: center; }
+  .label { text-align: center; font-size: 25px; font-weight: 700; letter-spacing: -0.5px; }
+  .label small { display: block; text-align: center; font-size: 19px; font-weight: 400; color: #868B94; margin-top: 6px; }
+  .num { display: inline-flex; width: 34px; height: 34px; border-radius: 50%; background: #1A1C20; color: #fff;
+         font-size: 19px; align-items: center; justify-content: center; margin-right: 8px; vertical-align: 3px; }
+
+  /* 1. 터미널 */
+  .term { width: 400px; height: 400px; border-radius: 18px; background: #1E1F24; box-shadow: 0 20px 50px rgba(0,0,0,0.18);
+          overflow: hidden; font-family: "Cascadia Mono", Consolas, monospace; font-size: 20px; color: #D7D9DE; }
+  .bar { height: 44px; background: #2A2C33; display: flex; align-items: center; gap: 9px; padding: 0 18px; }
+  .bar i { width: 13px; height: 13px; border-radius: 50%; display: block; }
+  .bar span { margin-left: 12px; color: #9DA1AB; font-size: 16px; font-family: "Malgun Gothic", sans-serif; }
+  .body { padding: 22px 24px; line-height: 1.75; }
+  .dim { color: #7D828D; }
+  .ok { color: #7BD88F; font-weight: 700; }
+  .acc { color: #E5876A; }
+
+  /* 화살표 */
+  .arrow { height: 520px; justify-content: center; display: flex; flex-direction: column; align-items: center; gap: 10px; color: #868B94; font-size: 18px; }
+  .arrow svg { display: block; }
+
+  /* 2. 폰 */
+  .phone { width: 250px; height: 500px; border-radius: 40px; background: #1A1C20; padding: 12px; box-sizing: border-box;
+           box-shadow: 0 20px 50px rgba(0,0,0,0.2); }
+  .screen { width: 100%; height: 100%; border-radius: 30px; background: #fff; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; position: relative; text-align: center; }
+  .check { width: 76px; height: 76px; border-radius: 50%; background: #FFF2EC; color: #FF6600; font-size: 38px; font-weight: 800;
+           display: flex; align-items: center; justify-content: center; }
+  .t1 { font-size: 21px; font-weight: 800; margin-top: 18px; letter-spacing: -0.5px; }
+  .t2 { font-size: 14px; color: #555D6D; margin-top: 8px; }
+  .pill { font-size: 12px; font-weight: 700; color: #555D6D; background: #F3F4F5; padding: 4px 8px; border-radius: 4px; margin-top: 14px; }
+  .btn { position: absolute; left: 16px; right: 16px; bottom: 30px; height: 44px; border-radius: 10px; background: #FF6600;
+         color: #fff; font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+  .video { position: absolute; top: -18px; right: -54px; background: #fff; border-radius: 12px; padding: 8px 12px;
+           font-size: 15px; font-weight: 700; box-shadow: 0 6px 20px rgba(0,0,0,0.12); color: #1A1C20; }
+
+  /* 3. 통계 */
+  .stats { width: 380px; border-radius: 18px; background: #F7F8F9; padding: 28px 30px; box-sizing: border-box; }
+  .stats h3 { margin: 0 0 18px; font-size: 22px; letter-spacing: -0.5px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 0; border-top: 1px solid rgba(0,0,0,0.06); font-size: 19px; color: #555D6D; }
+  .row b { font-size: 26px; color: #1A1C20; letter-spacing: -0.5px; }
+  .row b.good { color: #079171; }
+</style>
+</head>
+<body>
+  <div class="step"><div class="visual">
+    <div class="term">
+      <div class="bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i><span>Claude Code</span></div>
+      <div class="body">
+        <div><span class="acc">&gt;</span> 로그인 화면 리팩터링 해 줘</div>
+        <div class="dim">● 파일 12개 읽는 중…</div>
+        <div class="dim">● 테스트 실행 중…</div>
+        <div class="dim">● 변경 사항 정리 중…</div>
+        <div>&nbsp;</div>
+        <div><span class="ok">✓ 작업 완료</span> <span class="dim">· 4분 12초</span></div>
+        <div class="dim">  └ Stop 훅 → nudge</div>
+      </div>
+    </div></div>
+    <div class="label"><span class="num">1</span>Claude Code가 일을 끝내면<small>훅이 작업 시간을 기록하고 알림을 보내요</small></div>
+  </div>
+
+  <div class="arrow">
+    <svg width="96" height="32" viewBox="0 0 120 40"><path d="M4 20 H104" stroke="#B0B3BA" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/><path d="M98 8 L114 20 L98 32" fill="none" stroke="#B0B3BA" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>ntfy.sh</span>
+  </div>
+
+  <div class="step"><div class="visual">
+    <div class="phone"><div class="screen">
+      <div class="video">❚❚ 영상 멈춤</div>
+      <div class="check">✓</div>
+      <div class="t1">Claude 작업이<br>끝났어요</div>
+      <div class="t2">4분 12초 동안 일했어요</div>
+      <div class="pill">영상을 멈춰 뒀어요</div>
+      <div class="btn">확인했어요</div>
+    </div></div></div>
+    <div class="label"><span class="num">2</span>폰 화면을 덮고 영상을 멈춰요<small>유튜브·릴스·틱톡 어디서든</small></div>
+  </div>
+
+  <div class="arrow">
+    <svg width="96" height="32" viewBox="0 0 120 40"><path d="M4 20 H104" stroke="#B0B3BA" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/><path d="M98 8 L114 20 L98 32" fill="none" stroke="#B0B3BA" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>PC로 복귀</span>
+  </div>
+
+  <div class="step"><div class="visual">
+    <div class="stats">
+      <h3>이번 주</h3>
+      <div class="row">Claude 작업 <b>42회</b></div>
+      <div class="row">함께 일한 시간 <b>3시간 12분</b></div>
+      <div class="row">평균 복귀 시간 <b class="good">1분 5초</b></div>
+    </div></div>
+    <div class="label"><span class="num">3</span>얼마나 빨리 돌아왔는지 기록해요<small>nudge stats</small></div>
+  </div>
+</body>
+</html>
